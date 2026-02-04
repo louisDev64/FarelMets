@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mon Panier</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff8f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #ff9800;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.4rem;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .cart-item {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .cart-item h3 {
+      margin: 0;
+      color: #8b4513;
+    }
+
+    .cart-item p {
+      margin: 5px 0 0;
+      color: #555;
+    }
+
+    .cart-item button {
+      background: crimson;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .cart-item button:hover {
+      background: darkred;
+    }
+
+    .total {
+      text-align: right;
+      font-size: 1.2rem;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .checkout-btn {
+      display: block;
+      margin: 25px auto;
+      padding: 12px 30px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .checkout-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .empty {
+      text-align: center;
+      margin-top: 50px;
+      color: #777;
+      font-size: 1.1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<header>🛒 Mon Panier</header>
+
+<div class="container">
+  <div id="cart-items"></div>
+
+  <div id="total" class="total"></div>
+
+  <button class="checkout-btn" onclick="goToCheckout()">Passer à la caisse</button>
+</div>
+
+<script>
+  // Exemple de produits ajoutés automatiquement (pour test)
+  if (!localStorage.getItem('cart')) {
+    const demoCart = [
+      { name: "Riz Jollof", price: 2500 },
+      { name: "Poulet Yassa", price: 3000 }
+    ];
+    localStorage.setItem('cart', JSON.stringify(demoCart));
+  }
+
+  const cartContainer = document.getElementById('cart-items');
+  const totalDiv = document.getElementById('total');
+
+  function loadCart() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cartContainer.innerHTML = '';
+
+    if (cart.length === 0) {
+      cartContainer.innerHTML = '<p class="empty">Votre panier est vide 🛍️</p>';
+      totalDiv.textContent = '';
+      return;
+    }
+
+    let total = 0;
+
+    cart.forEach((item, index) => {
+      total += item.price;
+
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <div>
+          <h3>${item.name}</h3>
+          <p>${item.price} FCFA</p>
+        </div>
+        <button onclick="removeItem(${index})">Supprimer</button>
+      `;
+      cartContainer.appendChild(div);
+    });
+
+    totalDiv.textContent = `Total : ${total} FCFA`;
+  }
+
+  function removeItem(index) {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    loadCart();
+  }
+
+  function goToCheckout() {
+    window.location.href = 'paiement.html';
+  }
+
+  loadCart();
+</script>
+
+</body>
+</html>
+
+
+<!-- =========================
+     PAGE 2 : paiement.html
+     ========================= -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Paiement</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f8e9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #4caf50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.4rem;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      animation: fadeIn 0.6s ease;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2e7d32;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    .total {
+      margin: 20px 0;
+      font-size: 1.2rem;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #388e3c;
+    }
+
+    .success {
+      text-align: center;
+      color: green;
+      margin-top: 20px;
+      font-weight: bold;
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<header>💳 Paiement</header>
+
+<div class="container">
+  <h2>Finaliser votre commande</h2>
+
+  <div id="total" class="total"></div>
+
+  <form id="paymentForm">
+    <label>Nom complet</label>
+    <input type="text" required placeholder="Votre nom">
+
+    <label>Numéro de téléphone</label>
+    <input type="tel" required placeholder="+229 ...">
+
+    <label>Méthode de paiement</label>
+    <select required>
+      <option value="">Choisir...</option>
+      <option>Mobile Money</option>
+      <option>Carte bancaire</option>
+      <option>Paiement à la livraison</option>
+    </select>
+
+    <button type="submit">Payer maintenant</button>
+  </form>
+
+  <div id="success" class="success">✅ Paiement effectué avec succès !</div>
+</div>
+
+<script>
+  const totalDiv = document.getElementById('total');
+  const successDiv = document.getElementById('success');
+  const form = document.getElementById('paymentForm');
+
+  function loadTotal() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let total = 0;
+    cart.forEach(item => total += item.price);
+    totalDiv.textContent = `Montant à payer : ${total} FCFA`;
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    successDiv.style.display = 'block';
+    localStorage.removeItem('cart');
+
+    setTimeout(() => {
+      window.location.href = 'panier.html';
+    }, 3000);
+  });
+
+  loadTotal();
+</script>
+
+</body>
+</html>
